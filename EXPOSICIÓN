@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPOSICIÓN — Fotografía Técnica</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap');
+:root{--bg:#090909;--bg2:#111111;--bg3:#1a1a1a;--border:#2a2a2a;--white:#f0ede8;--muted:#666;--gold:#c9a84c;--red:#e05c4b;--blue:#4a8fe8;--green:#6eb5a0;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;overflow-x:hidden;cursor:crosshair;}
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 40%,#1c1c1c 0%,#090909 70%);}
+.hero-vignette{position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 40%,rgba(0,0,0,.85) 100%);pointer-events:none;}
+.lens-ring{width:200px;height:200px;border-radius:50%;border:1px solid #2a2a2a;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:48px;animation:slowRotate 20s linear infinite;}
+.lens-ring::before{content:'';position:absolute;inset:12px;border-radius:50%;border:1px solid #333;}
+.lens-ring::after{content:'';position:absolute;inset:28px;border-radius:50%;background:radial-gradient(circle,#1e1e1e 0%,#0a0a0a 60%);border:1px solid #222;box-shadow:inset 0 0 40px rgba(0,0,0,.8),0 0 60px rgba(0,0,0,.5);}
+.lens-dot{width:8px;height:8px;background:var(--gold);border-radius:50%;z-index:2;box-shadow:0 0 20px var(--gold);}
+@keyframes slowRotate{to{transform:rotate(360deg);}}
+.hero-content{position:relative;text-align:center;}
+.hero-label{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:16px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,12vw,140px);line-height:.9;color:var(--white);}
+.hero-subtitle{margin-top:24px;font-size:14px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;}
+.scroll-hint{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--muted),transparent);animation:scrollPulse 2s ease-in-out infinite;}
+@keyframes scrollPulse{0%,100%{opacity:.3;}50%{opacity:1;}}
+/* NAV */
+nav{position:sticky;top:0;z-index:100;background:rgba(9,9,9,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;}
+.nav-btn{background:none;border:none;color:var(--muted);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;padding:16px 20px;cursor:pointer;position:relative;transition:color .3s;border-right:1px solid var(--border);}
+.nav-btn:first-child{border-left:1px solid var(--border);}
+.nav-btn::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .3s ease;}
+.nav-btn:hover,.nav-btn.active{color:var(--white);}
+.nav-btn:hover::after,.nav-btn.active::after{transform:scaleX(1);}
+/* SECTIONS */
+.section{min-height:100vh;padding:100px 40px;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.section-number{font-family:'Bebas Neue',sans-serif;font-size:120px;line-height:1;color:#1a1a1a;margin-bottom:-20px;}
+.section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,5vw,64px);line-height:1;margin-bottom:24px;color:var(--white);}
+.section-desc{font-size:14px;line-height:1.8;color:#999;margin-bottom:40px;max-width:420px;}
+.value-display{display:flex;align-items:baseline;gap:8px;margin-bottom:32px;}
+.value-number{font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--white);transition:color .3s;line-height:1;}
+.value-unit{font-family:'DM Mono',monospace;font-size:14px;color:var(--muted);letter-spacing:.1em;}
+.slider-wrap{position:relative;margin-bottom:16px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:2px;background:var(--border);outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--white);border:2px solid var(--bg);box-shadow:0 0 0 1px var(--border),0 0 20px rgba(255,255,255,.15);transition:transform .2s,box-shadow .2s;}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.3);box-shadow:0 0 0 1px var(--gold),0 0 30px rgba(201,168,76,.3);}
+.slider-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-top:8px;letter-spacing:.1em;}
+.tip-box{border:1px solid var(--border);padding:20px 24px;margin-top:32px;position:relative;background:var(--bg2);}
+.tip-box::before{content:'TIP';position:absolute;top:-8px;left:20px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--gold);background:var(--bg2);padding:0 8px;}
+.tip-text{font-size:13px;color:#888;line-height:1.7;font-style:italic;}
+.visual-wrap{position:relative;background:#0d0d0d;border:1px solid var(--border);overflow:hidden;aspect-ratio:3/2;}
+.visual-wrap canvas{display:block;width:100%;height:100%;}
+.visual-overlay{position:absolute;inset:0;background:radial-gradient(ellipse 100% 100% at 50% 100%,transparent 60%,rgba(0,0,0,.6) 100%);pointer-events:none;}
+.divider{border:none;border-top:1px solid var(--border);max-width:1200px;margin:0 auto;}
+/* TRIÁNGULO */
+.tri-outer{padding:100px 40px;background:var(--bg);}
+.tri-inner{max-width:1200px;margin:0 auto;text-align:center;}
+.tri-container{display:flex;gap:60px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:48px;}
+.tri-controls{display:flex;flex-direction:column;gap:28px;min-width:280px;text-align:left;}
+.tri-ctrl-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase;margin-bottom:6px;}
+.tri-val{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--white);line-height:1;margin-bottom:8px;}
+.exposure-meter{margin-top:8px;padding:20px 24px;border:1px solid var(--border);background:var(--bg2);}
+.meter-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);margin-bottom:12px;}
+.meter-bar{display:flex;align-items:center;gap:12px;}
+.meter-track{flex:1;height:4px;background:var(--border);position:relative;overflow:hidden;}
+.meter-fill{height:100%;width:50%;transition:all .4s ease;}
+.meter-text{font-family:'Bebas Neue',sans-serif;font-size:20px;margin-top:10px;text-align:center;transition:color .3s;}
+/* COMPARADOR */
+.compare-outer{padding:100px 40px;max-width:1200px;margin:0 auto;}
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;border:1px solid var(--border);overflow:hidden;position:relative;margin-bottom:32px;}
+.compare-panel{position:relative;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden;}
+.compare-panel canvas{display:block;width:100%;height:100%;}
+.compare-label{position:absolute;top:16px;left:16px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--gold);background:rgba(0,0,0,.7);padding:6px 12px;text-transform:uppercase;}
+.compare-divider{position:absolute;top:0;left:50%;transform:translateX(-50%);width:2px;height:100%;background:var(--gold);z-index:10;pointer-events:none;}
+.compare-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:32px;height:32px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:11;}
+.compare-controls{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.compare-ctrl-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.25em;color:var(--muted);margin-bottom:8px;}
+.compare-ctrl select{width:100%;background:var(--bg2);border:1px solid var(--border);color:var(--white);font-family:'DM Mono',monospace;font-size:12px;padding:10px 14px;cursor:pointer;outline:none;appearance:none;}
+.compare-ctrl select:focus{border-color:var(--gold);}
+/* ESCENAS */
+.scenes-outer{padding:100px 40px;max-width:1200px;margin:0 auto;}
+.scenes-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:24px;}
+.scene-card{position:relative;aspect-ratio:4/3;cursor:pointer;overflow:hidden;border:2px solid transparent;transition:border-color .3s;}
+.scene-card.active{border-color:var(--gold);}
+.scene-card canvas{display:block;width:100%;height:100%;}
+.scene-card-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(0,0,0,.9),transparent);padding:20px 14px 10px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--white);text-transform:uppercase;}
+.scene-detail{border:1px solid var(--border);background:var(--bg2);padding:32px;}
+.scene-detail-title{font-family:'Bebas Neue',sans-serif;font-size:32px;margin-bottom:12px;}
+.scene-detail-desc{font-size:13px;color:#888;line-height:1.8;margin-bottom:24px;}
+.scene-settings{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.scene-setting{border:1px solid var(--border);padding:16px;text-align:center;}
+.scene-setting-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.3em;color:var(--muted);margin-bottom:6px;}
+.scene-setting-val{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--gold);}
+/* QUIZ */
+.quiz-outer{padding:100px 40px;max-width:900px;margin:0 auto;}
+.quiz-progress{display:flex;gap:6px;margin-bottom:40px;}
+.quiz-dot{flex:1;height:2px;background:var(--border);transition:background .4s;}
+.quiz-dot.done{background:var(--gold);}
+.quiz-dot.current{background:var(--white);}
+.quiz-card{border:1px solid var(--border);background:var(--bg2);padding:48px;display:flex;flex-direction:column;}
+.quiz-q-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.3em;color:var(--muted);margin-bottom:20px;}
+.quiz-question{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,3vw,34px);line-height:1.2;margin-bottom:36px;}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.quiz-opt{background:none;border:1px solid var(--border);color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;padding:16px 20px;cursor:pointer;text-align:left;transition:all .25s;line-height:1.5;}
+.quiz-opt:hover{border-color:var(--white);background:rgba(255,255,255,.04);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(110,181,160,.1);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(224,92,75,.1);color:var(--red);}
+.quiz-opt.reveal{border-color:var(--green);background:rgba(110,181,160,.05);}
+.quiz-opt:disabled{cursor:default;}
+.quiz-feedback{margin-top:24px;padding:16px 20px;border-left:2px solid var(--gold);background:rgba(201,168,76,.05);font-size:13px;color:#aaa;line-height:1.7;opacity:0;transform:translateY(8px);transition:all .3s ease;}
+.quiz-feedback.show{opacity:1;transform:translateY(0);}
+.quiz-next{margin-top:20px;background:none;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.25em;padding:14px 28px;cursor:pointer;align-self:flex-start;text-transform:uppercase;opacity:0;pointer-events:none;transition:all .3s;}
+.quiz-next.show{opacity:1;pointer-events:all;}
+.quiz-next:hover{border-color:var(--white);color:var(--white);}
+.quiz-score{text-align:center;padding:60px 40px;display:none;flex-direction:column;align-items:center;gap:16px;}
+.quiz-score-num{font-family:'Bebas Neue',sans-serif;font-size:100px;line-height:1;}
+.quiz-score-label{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.3em;color:var(--muted);}
+.quiz-restart{margin-top:20px;background:none;border:1px solid var(--gold);color:var(--gold);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.25em;padding:16px 40px;cursor:pointer;transition:all .25s;text-transform:uppercase;}
+.quiz-restart:hover{background:rgba(201,168,76,.1);}
+footer{border-top:1px solid var(--border);padding:60px 40px;text-align:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.2em;}
+@media(max-width:768px){
+  .section{grid-template-columns:1fr;gap:40px;padding:60px 24px;}
+  .section-number{font-size:70px;}
+  .compare-grid{grid-template-columns:1fr;}
+  .compare-divider,.compare-icon{display:none;}
+  .scenes-grid{grid-template-columns:1fr 1fr;}
+  .quiz-options{grid-template-columns:1fr;}
+  .tri-container{flex-direction:column;}
+  .compare-controls{grid-template-columns:1fr;}
+  .scene-settings{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="lens-ring"><div class="lens-dot"></div></div>
+  <div class="hero-content">
+    <p class="hero-label">Manual de Exposición</p>
+    <h1 class="hero-title">EXPOSICIÓN</h1>
+    <p class="hero-subtitle">ISO · Apertura · Velocidad · Triángulo · Escenas · Quiz</p>
+  </div>
+  <div class="hero-vignette"></div>
+  <div class="scroll-hint"><div class="scroll-line"></div><span>SCROLL</span></div>
+</section>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <button class="nav-btn" onclick="goTo('iso')">01 ISO</button>
+  <button class="nav-btn" onclick="goTo('apertura')">02 Apertura</button>
+  <button class="nav-btn" onclick="goTo('velocidad')">03 Velocidad</button>
+  <button class="nav-btn" onclick="goTo('triangulo')">04 Triángulo</button>
+  <button class="nav-btn" onclick="goTo('comparador')">05 Comparar</button>
+  <button class="nav-btn" onclick="goTo('escenas')">06 Escenas</button>
+  <button class="nav-btn" onclick="goTo('quiz')">07 Quiz</button>
+</nav>
+
+<!-- 01 ISO -->
+<section class="section" id="iso">
+  <div class="section-info">
+    <div class="section-number">01</div>
+    <p class="section-label">Sensibilidad del Sensor</p>
+    <h2 class="section-title">ISO</h2>
+    <p class="section-desc">El ISO determina la sensibilidad del sensor a la luz. A mayor ISO, más brillo en escenas oscuras — pero aparece ruido digital: esa textura granulada en las sombras.</p>
+    <div class="value-display"><span class="value-number" id="iso-value">400</span><span class="value-unit">ISO</span></div>
+    <div class="slider-wrap">
+      <input type="range" id="iso-slider" min="0" max="7" value="2" step="1">
+      <div class="slider-labels"><span>ISO 100</span><span>ISO 12800</span></div>
+    </div>
+    <div class="tip-box"><p class="tip-text" id="iso-tip">ISO 400 — Balance para interiores con buena luz. Ruido mínimo.</p></div>
+  </div>
+  <div class="visual-wrap"><canvas id="iso-canvas"></canvas><div class="visual-overlay"></div></div>
+</section>
+
+<hr class="divider">
+
+<!-- 02 APERTURA -->
+<section class="section" id="apertura" style="direction:rtl">
+  <div class="section-info" style="direction:ltr">
+    <div class="section-number">02</div>
+    <p class="section-label">Abertura del Diafragma</p>
+    <h2 class="section-title">APERTURA</h2>
+    <p class="section-desc">Controla cuánta luz entra y define la profundidad de campo. f/1.8 crea bokeh suave. f/16 mantiene todo nítido de cerca al infinito.</p>
+    <div class="value-display"><span class="value-unit" style="font-size:28px;color:var(--white);font-family:'Bebas Neue'">f /</span><span class="value-number" id="ap-value">2.8</span></div>
+    <div class="slider-wrap">
+      <input type="range" id="ap-slider" min="0" max="6" value="1" step="1">
+      <div class="slider-labels"><span>f/1.4</span><span>f/16</span></div>
+    </div>
+    <div class="tip-box"><p class="tip-text" id="ap-tip">f/2.8 — Ideal para retratos. Bokeh pronunciado, sujeto nítido.</p></div>
+  </div>
+  <div class="visual-wrap" style="direction:ltr"><canvas id="ap-canvas"></canvas><div class="visual-overlay"></div></div>
+</section>
+
+<hr class="divider">
+
+<!-- 03 VELOCIDAD -->
+<section class="section" id="velocidad">
+  <div class="section-info">
+    <div class="section-number">03</div>
+    <p class="section-label">Tiempo de Exposición</p>
+    <h2 class="section-title">VELOCIDAD</h2>
+    <p class="section-desc">Define cuánto tiempo el sensor está expuesto. Velocidades rápidas congelan el movimiento. Las lentas crean motion blur que transmite dinamismo.</p>
+    <div class="value-display"><span class="value-number" id="ss-value">1/500</span><span class="value-unit">seg</span></div>
+    <div class="slider-wrap">
+      <input type="range" id="ss-slider" min="0" max="7" value="5" step="1">
+      <div class="slider-labels"><span>30"</span><span>1/4000</span></div>
+    </div>
+    <div class="tip-box"><p class="tip-text" id="ss-tip">1/500 — Congela movimiento rápido. Ideal para deporte.</p></div>
+  </div>
+  <div class="visual-wrap"><canvas id="ss-canvas"></canvas><div class="visual-overlay"></div></div>
+</section>
+
+<hr class="divider">
+
+<!-- 04 TRIÁNGULO DE EXPOSICIÓN -->
+<div class="tri-outer" id="triangulo">
+  <div class="tri-inner">
+    <p class="section-label" style="text-align:center">Equilibrio de Luz</p>
+    <h2 class="section-title" style="text-align:center">TRIÁNGULO DE EXPOSICIÓN</h2>
+    <p style="font-size:14px;color:#999;max-width:560px;margin:0 auto;text-align:center;line-height:1.8;">Los tres parámetros están interconectados. Cambiar uno afecta a los demás. Ajusta cada vértice y observa cómo el medidor reacciona.</p>
+    <div class="tri-container">
+      <canvas id="triangle-canvas" width="340" height="320" style="flex-shrink:0"></canvas>
+      <div class="tri-controls">
+        <div>
+          <div class="tri-ctrl-label">ISO</div>
+          <div class="tri-val" id="tri-iso-val">400</div>
+          <input type="range" id="tri-iso" min="0" max="7" value="2" step="1">
+          <div class="slider-labels"><span>100</span><span>12800</span></div>
+        </div>
+        <div>
+          <div class="tri-ctrl-label">Apertura</div>
+          <div class="tri-val" id="tri-ap-val">f/2.8</div>
+          <input type="range" id="tri-ap" min="0" max="6" value="1" step="1">
+          <div class="slider-labels"><span>f/1.4</span><span>f/16</span></div>
+        </div>
+        <div>
+          <div class="tri-ctrl-label">Velocidad</div>
+          <div class="tri-val" id="tri-ss-val">1/500</div>
+          <input type="range" id="tri-ss" min="0" max="7" value="5" step="1">
+          <div class="slider-labels"><span>30"</span><span>1/4000</span></div>
+        </div>
+        <div class="exposure-meter">
+          <div class="meter-label">EXPOSICIÓN RESULTANTE</div>
+          <div class="meter-bar">
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">SUB</span>
+            <div class="meter-track"><div class="meter-fill" id="tri-meter-fill"></div></div>
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">SOBRE</span>
+          </div>
+          <div class="meter-text" id="tri-meter-text">CORRECTA</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- 05 COMPARADOR -->
+<div class="compare-outer" id="comparador">
+  <p class="section-label">Análisis Visual</p>
+  <h2 class="section-title">COMPARADOR</h2>
+  <p class="section-desc" style="margin-bottom:32px">Elige dos configuraciones y observa la diferencia lado a lado en tiempo real.</p>
+  <div class="compare-grid">
+    <div class="compare-panel"><canvas id="cmp-left"></canvas><div class="compare-label" id="cmp-left-label">—</div></div>
+    <div class="compare-panel"><canvas id="cmp-right"></canvas><div class="compare-label" id="cmp-right-label">—</div></div>
+    <div class="compare-divider"></div>
+    <div class="compare-icon">⟷</div>
+  </div>
+  <div class="compare-controls">
+    <div>
+      <div class="compare-ctrl-label">Parámetro</div>
+      <select id="cmp-param"><option value="iso">ISO</option><option value="apertura">Apertura</option><option value="velocidad">Velocidad</option></select>
+    </div>
+    <div>
+      <div class="compare-ctrl-label">Panel Izquierdo</div>
+      <select id="cmp-left-sel"></select>
+    </div>
+    <div>
+      <div class="compare-ctrl-label">Panel Derecho</div>
+      <select id="cmp-right-sel"></select>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- 06 ESCENAS -->
+<div class="scenes-outer" id="escenas">
+  <p class="section-label">Situaciones Reales</p>
+  <h2 class="section-title">SIMULADOR DE ESCENAS</h2>
+  <p class="section-desc" style="margin-bottom:32px">Selecciona una situación fotográfica y descubre los ajustes óptimos recomendados.</p>
+  <div class="scenes-grid" id="scenes-grid"></div>
+  <div class="scene-detail">
+    <div class="scene-detail-title" id="sd-title">—</div>
+    <div class="scene-detail-desc" id="sd-desc">Selecciona una escena arriba.</div>
+    <div class="scene-settings">
+      <div class="scene-setting"><div class="scene-setting-label">ISO</div><div class="scene-setting-val" id="sd-iso">—</div></div>
+      <div class="scene-setting"><div class="scene-setting-label">Apertura</div><div class="scene-setting-val" id="sd-ap">—</div></div>
+      <div class="scene-setting"><div class="scene-setting-label">Velocidad</div><div class="scene-setting-val" id="sd-ss">—</div></div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- 07 QUIZ -->
+<div class="quiz-outer" id="quiz">
+  <p class="section-label">Pon a prueba tu conocimiento</p>
+  <h2 class="section-title">QUIZ DE FOTOGRAFÍA</h2>
+  <div style="margin-top:40px">
+    <div class="quiz-progress" id="quiz-progress"></div>
+    <div class="quiz-card" id="quiz-card">
+      <div class="quiz-q-label" id="quiz-q-label">PREGUNTA 1 / 8</div>
+      <div class="quiz-question" id="quiz-question"></div>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="quiz-next" id="quiz-next" onclick="nextQuestion()">SIGUIENTE →</button>
+    </div>
+    <div class="quiz-score" id="quiz-score">
+      <div class="quiz-score-num" id="score-num">0/8</div>
+      <div class="quiz-score-label">PUNTUACIÓN FINAL</div>
+      <div class="tip-text" id="score-msg" style="max-width:400px;text-align:center;margin-top:8px"></div>
+      <button class="quiz-restart" onclick="startQuiz()">↺ REPETIR QUIZ</button>
+    </div>
+  </div>
+</div>
+
+<footer><p>EXPOSICIÓN — Fotografía Técnica &nbsp;·&nbsp; 7 módulos interactivos</p></footer>
+
+<script>
+// Utilidades
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+const navSections=['iso','apertura','velocidad','triangulo','comparador','escenas','quiz'];
+const navBtns=document.querySelectorAll('.nav-btn');
+window.addEventListener('scroll',()=>{
+  navSections.forEach((id,i)=>{
+    const el=document.getElementById(id);if(!el)return;
+    const r=el.getBoundingClientRect();
+    if(r.top<200&&r.bottom>200){navBtns.forEach(b=>b.classList.remove('active'));if(navBtns[i])navBtns[i].classList.add('active');}
+  });
+});
+function resizeC(c){c.width=c.offsetWidth*devicePixelRatio;c.height=c.offsetHeight*devicePixelRatio;}
+
+// ── ISO ──────────────────────────────────────────
+const isoSteps=[100,200,400,800,1600,3200,6400,12800];
+const isoTips=["ISO 100 — Máxima calidad. Con luz abundante. Cero ruido.","ISO 200 — Ideal para exteriores nublados. Muy limpio.","ISO 400 — Balance para interiores con buena luz. Ruido mínimo.","ISO 800 — Luz baja. Algo de grano en las sombras.","ISO 1600 — Interiores oscuros. Grano visible pero aceptable.","ISO 3200 — Conciertos, noche urbana. Grano pronunciado.","ISO 6400 — Solo si no hay alternativa. Mucho ruido.","ISO 12800 — Límite del sensor. Grano muy agresivo."];
+const isoCanvas=document.getElementById('iso-canvas'),isoCtx=isoCanvas.getContext('2d');
+function drawISO(level,ctx,canvas){
+  ctx=ctx||isoCtx;canvas=canvas||isoCanvas;resizeC(canvas);
+  const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+  const bg=Math.floor((0.08+level*0.1)*255);
+  ctx.fillStyle=`rgb(${bg},${bg},${bg})`;ctx.fillRect(0,0,w,h);
+  const cx=w*.5,cy=h*.45,hr=Math.min(w,h)*.14;
+  const sg=ctx.createRadialGradient(cx,cy+hr*2,0,cx,cy+hr*2,hr*3);
+  sg.addColorStop(0,`rgba(${bg+40},${bg+40},${bg+40},1)`);sg.addColorStop(1,'transparent');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(cx,cy+hr*2.2,hr*2.5,hr*2,0,0,Math.PI*2);ctx.fill();
+  const hg=ctx.createRadialGradient(cx-hr*.3,cy-hr*.3,0,cx,cy,hr);
+  hg.addColorStop(0,`rgb(${bg+60},${bg+55},${bg+50})`);hg.addColorStop(1,`rgb(${bg+20},${bg+18},${bg+16})`);
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,hr,0,Math.PI*2);ctx.fill();
+  if(level>1){const nm=(level-1)*18;const id=ctx.getImageData(0,0,w,h);const d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*nm;d[i]=Math.min(255,Math.max(0,d[i]+n));d[i+1]=Math.min(255,Math.max(0,d[i+1]+n*.8));d[i+2]=Math.min(255,Math.max(0,d[i+2]+n*1.1));}ctx.putImageData(id,0,0);}
+  const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.min(w,h)*.8);
+  vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+}
+document.getElementById('iso-slider').addEventListener('input',e=>{const v=parseInt(e.target.value);document.getElementById('iso-value').textContent=isoSteps[v].toLocaleString();document.getElementById('iso-tip').textContent=isoTips[v];drawISO(v);});
+
+// ── APERTURA ──────────────────────────────────────
+const apSteps=[1.4,2,2.8,4,5.6,8,16];
+const apBlur=[18,14,10,6,3,1,0];
+const apTips=["f/1.4 — Bokeh extremo. Solo el ojo enfocado.","f/2.0 — Retratos cinematográficos. Fondo disuelto.","f/2.8 — Ideal para retratos. Bokeh pronunciado.","f/4.0 — Grupos pequeños. Algo de profundidad.","f/5.6 — Estándar zoom. Fondo levemente desenfocado.","f/8.0 — Todo bastante nítido. Paisajes.","f/16 — Profundidad máxima. Todo en foco."];
+const apCanvas=document.getElementById('ap-canvas'),apCtx=apCanvas.getContext('2d');
+function drawApertura(level,ctx,canvas){
+  ctx=ctx||apCtx;canvas=canvas||apCanvas;resizeC(canvas);
+  const w=canvas.width,h=canvas.height,bA=apBlur[Math.min(level,6)];
+  ctx.clearRect(0,0,w,h);const cx=w*.5,cy=h*.5;
+  const bc=['#c9a84c','#4a8fe8','#e05c4b','#6eb5a0','#b07dd4'];
+  for(let i=0;i<18;i++){const bx=(w*.1)+Math.sin(i*2.4)*w*.4+Math.cos(i*1.1)*w*.25;const by=(h*.1)+Math.cos(i*1.7)*h*.4+Math.sin(i*.9)*h*.3;const r=(8+(i%4)*6)+bA*3.5;const al=0.06+bA*0.018;const col=bc[i%5];const g=ctx.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,col+Math.floor(al*255).toString(16).padStart(2,'0'));g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle=`rgba(10,10,10,${.85-bA*.02})`;ctx.fillRect(0,0,w,h);
+  for(let i=0;i<18;i++){const bx=(w*.1)+Math.sin(i*2.4)*w*.4+Math.cos(i*1.1)*w*.25;const by=(h*.1)+Math.cos(i*1.7)*h*.4+Math.sin(i*.9)*h*.3;const r=(6+(i%3)*5)+bA*4;const al=Math.min(.5,.03+bA*.025);ctx.globalAlpha=al;ctx.fillStyle=bc[i%5];ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  const hr=Math.min(w,h)*.13;ctx.fillStyle='#1e1a18';ctx.beginPath();ctx.ellipse(cx,cy+hr*2.4,hr*2.8,hr*2,0,0,Math.PI*2);ctx.fill();
+  const hg=ctx.createRadialGradient(cx-hr*.3,cy-hr*.2,0,cx,cy,hr);hg.addColorStop(0,'#d4b99a');hg.addColorStop(.6,'#b8956e');hg.addColorStop(1,'#7a5c40');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,hr,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(255,240,210,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,hr,Math.PI*.8,Math.PI*1.7);ctx.stroke();
+  const dx=w*.85,dy=h*.15,dr=Math.min(w,h)*.07,or=1-level/6;
+  ctx.save();ctx.translate(dx,dy);ctx.strokeStyle='#333';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,dr,0,Math.PI*2);ctx.stroke();
+  const ir=dr*or;const ig=ctx.createRadialGradient(0,0,0,0,0,ir);ig.addColorStop(0,'rgba(201,168,76,.4)');ig.addColorStop(1,'transparent');ctx.fillStyle=ig;ctx.beginPath();ctx.arc(0,0,ir,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(201,168,76,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,ir,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<7;i++){const a=(i/7)*Math.PI*2;ctx.strokeStyle='rgba(80,80,80,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(Math.cos(a)*dr*.85,Math.sin(a)*dr*.85);ctx.lineTo(Math.cos(a+Math.PI/7)*ir,Math.sin(a+Math.PI/7)*ir);ctx.stroke();}
+  ctx.restore();
+  const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.25,w/2,h/2,Math.min(w,h)*.85);vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.75)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+}
+document.getElementById('ap-slider').addEventListener('input',e=>{const v=parseInt(e.target.value);const f=apSteps[v];document.getElementById('ap-value').textContent=f%1===0?f.toFixed(0):f.toFixed(1);document.getElementById('ap-tip').textContent=apTips[v];drawApertura(v);});
+
+// ── VELOCIDAD ──────────────────────────────────────
+const ssValues=['30"','1"','1/30','1/60','1/125','1/500','1/1000','1/4000'];
+const ssBlur=[40,28,18,12,6,2,0,0];
+const ssTips=["30 seg — Larga exposición. Estelas de estrellas.","1 seg — Agua como seda. Trípode obligatorio.","1/30 seg — Movimiento suave. Al límite sin trípode.","1/60 seg — Límite para foto a mano.","1/125 seg — Movimiento cotidiano congelado.","1/500 seg — Congela movimiento rápido.","1/1000 seg — Ultra congelado. Gotas de agua.","1/4000 seg — Congela cualquier cosa."];
+let ssAngle=0,curSS=5;
+const ssCanvas=document.getElementById('ss-canvas'),ssCtx=ssCanvas.getContext('2d');
+function drawShutter(level,ctx,canvas,angle){
+  ctx=ctx||ssCtx;canvas=canvas||ssCanvas;angle=angle!==undefined?angle:ssAngle;resizeC(canvas);
+  const w=canvas.width,h=canvas.height,bl=ssBlur[level];ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#0d0d0d';ctx.fillRect(0,0,w,h);
+  const fl=ctx.createLinearGradient(0,h*.6,0,h);fl.addColorStop(0,'#0d0d0d');fl.addColorStop(1,'#141414');ctx.fillStyle=fl;ctx.fillRect(0,h*.6,w,h*.4);
+  [{x:.1,y:.4,c:'#e05c4b'},{x:.2,y:.35,c:'#4a8fe8'},{x:.35,y:.42,c:'#c9a84c'},{x:.6,y:.38,c:'#e05c4b'},{x:.75,y:.44,c:'#4a8fe8'},{x:.88,y:.36,c:'#6eb5a0'}].forEach(l=>{const lg=ctx.createRadialGradient(l.x*w,l.y*h,0,l.x*w,l.y*h,(4+bl*.5)*4);lg.addColorStop(0,l.c+'cc');lg.addColorStop(1,'transparent');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(l.x*w,l.y*h,(4+bl*.5)*4,0,Math.PI*2);ctx.fill();});
+  const cx=w*.5,cy=h*.65,cw=w*.18,ch=h*.1;
+  if(bl>0){const t=Math.min(bl,20);for(let i=t;i>=0;i--){const off=i*(bl/t)*(w*.008);ctx.save();ctx.globalAlpha=(1-i/t)*.15;ctx.fillStyle='#c9a84c';ctx.fillRect(cx-off-cw/2,cy,cw,ch*.6);ctx.restore();}}
+  ctx.fillStyle='#1c1c1c';ctx.fillRect(cx-cw/2,cy,cw,ch*.6);ctx.fillStyle='#161616';ctx.beginPath();ctx.roundRect(cx-cw*.3,cy-ch*.3,cw*.6,ch*.4,4);ctx.fill();
+  const fg=ctx.createRadialGradient(cx+cw*.48,cy+ch*.2,0,cx+cw*.48,cy+ch*.2,bl>0?60+bl*2:30);fg.addColorStop(0,'rgba(220,210,180,.9)');fg.addColorStop(1,'transparent');ctx.fillStyle=fg;ctx.fillRect(cx-w*.4,cy,w*1.4,h*.2);
+  ctx.fillStyle='#333';ctx.beginPath();ctx.arc(cx-cw*.28,cy+ch*.55,ch*.22,0,Math.PI*2);ctx.arc(cx+cw*.28,cy+ch*.55,ch*.22,0,Math.PI*2);ctx.fill();
+  const px=w*.3,py=h*.55,pr=Math.min(w,h)*.04;
+  if(bl>0){for(let i=Math.floor(bl/3);i>=0;i--){const off=i*3;ctx.save();ctx.globalAlpha=(1-i/(bl/3+1))*.1;ctx.fillStyle='#c8c8c8';ctx.beginPath();ctx.arc(px+off,py,pr,0,Math.PI*2);ctx.fill();ctx.fillRect(px+off-pr*.4,py+pr,pr*.8,pr*2);ctx.restore();}}
+  ctx.fillStyle='#d0d0d0';ctx.beginPath();ctx.arc(px,py,pr,0,Math.PI*2);ctx.fill();ctx.fillRect(px-pr*.4,py+pr,pr*.8,pr*2);
+  const la=Math.sin(angle*.08)*.3;ctx.save();ctx.translate(px,py+pr*2.8);ctx.fillStyle='#aaa';ctx.save();ctx.rotate(la);ctx.fillRect(-pr*.25,0,pr*.45,pr*1.5);ctx.restore();ctx.save();ctx.rotate(-la);ctx.fillRect(-pr*.2,0,pr*.4,pr*1.5);ctx.restore();ctx.restore();
+  ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(w*.06-8,h*.08-16,120,30);ctx.fillStyle=bl===0?'#6eb5a0':'#c9a84c';ctx.font=`${Math.min(w,h)*.025}px "DM Mono",monospace`;ctx.fillText(bl===0?'▸ CONGELADO':`▸ BLUR ×${Math.round(bl/5)}`,w*.06,h*.08);
+  const vg=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.min(w,h)*.9);vg.addColorStop(0,'transparent');vg.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=vg;ctx.fillRect(0,0,w,h);
+}
+function animateSS(){ssAngle++;drawShutter(curSS);requestAnimationFrame(animateSS);}
+document.getElementById('ss-slider').addEventListener('input',e=>{curSS=parseInt(e.target.value);document.getElementById('ss-value').textContent=ssValues[curSS];document.getElementById('ss-tip').textContent=ssTips[curSS];});
+
+// ── TRIÁNGULO ──────────────────────────────────────
+const tCtx=document.getElementById('triangle-canvas').getContext('2d');
+function calcEV(ii,ai,si){const iv=[100,200,400,800,1600,3200,6400,12800][ii];const av=[1.4,2,2.8,4,5.6,8,16][ai];const sv=[30,1,1/30,1/60,1/125,1/500,1/1000,1/4000][si];return Math.log2(av*av/sv)-Math.log2(iv/100);}
+function drawTriangle(ii,ai,si){
+  const w=340,h=320,ctx=tCtx;ctx.clearRect(0,0,w,h);
+  const pts=[{x:170,y:30},{x:40,y:280},{x:300,y:280}];
+  const vals=[ii/7,ai/6,si/7];
+  const colors=['#c9a84c','#4a8fe8','#e05c4b'];
+  const labels=['ISO','APERTURA','VELOCIDAD'];
+  const vl=[isoSteps[ii].toLocaleString(),'f/'+(apSteps[ai]%1===0?apSteps[ai].toFixed(0):apSteps[ai].toFixed(1)),ssValues[si]];
+  ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);ctx.lineTo(pts[1].x,pts[1].y);ctx.lineTo(pts[2].x,pts[2].y);ctx.closePath();
+  const tg=ctx.createLinearGradient(40,30,300,280);tg.addColorStop(0,'rgba(201,168,76,.06)');tg.addColorStop(1,'rgba(74,143,232,.06)');ctx.fillStyle=tg;ctx.fill();ctx.strokeStyle='#2a2a2a';ctx.lineWidth=1;ctx.stroke();
+  const center={x:170,y:200};
+  pts.forEach((p,i)=>{const ix=center.x+(p.x-center.x)*vals[i];const iy=center.y+(p.y-center.y)*vals[i];ctx.beginPath();ctx.moveTo(center.x,center.y);ctx.lineTo(ix,iy);ctx.strokeStyle=colors[i]+'88';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(ix,iy,6,0,Math.PI*2);ctx.fillStyle=colors[i];ctx.fill();});
+  ctx.beginPath();pts.forEach((p,i)=>{const ix=center.x+(p.x-center.x)*vals[i];const iy=center.y+(p.y-center.y)*vals[i];i===0?ctx.moveTo(ix,iy):ctx.lineTo(ix,iy);});ctx.closePath();ctx.fillStyle='rgba(201,168,76,.12)';ctx.fill();ctx.strokeStyle='rgba(201,168,76,.5)';ctx.lineWidth=1.5;ctx.stroke();
+  pts.forEach((p,i)=>{ctx.fillStyle=colors[i];ctx.font='bold 11px "DM Mono",monospace';ctx.textAlign='center';ctx.fillText(labels[i],p.x,i===0?p.y-16:p.y+22);ctx.fillStyle='#f0ede8';ctx.font='bold 14px "Bebas Neue",sans-serif';ctx.fillText(vl[i],p.x,i===0?p.y-4:p.y+37);});
+  ctx.beginPath();ctx.arc(center.x,center.y,4,0,Math.PI*2);ctx.fillStyle='#444';ctx.fill();
+}
+function updateTriangle(){
+  const ii=parseInt(document.getElementById('tri-iso').value);const ai=parseInt(document.getElementById('tri-ap').value);const si=parseInt(document.getElementById('tri-ss').value);
+  document.getElementById('tri-iso-val').textContent=isoSteps[ii].toLocaleString();const f=apSteps[ai];document.getElementById('tri-ap-val').textContent='f/'+(f%1===0?f.toFixed(0):f.toFixed(1));document.getElementById('tri-ss-val').textContent=ssValues[si];
+  drawTriangle(ii,ai,si);
+  const ev=calcEV(ii,ai,si),target=10,diff=ev-target;
+  const fill=Math.max(2,Math.min(98,50+diff*8));
+  const mf=document.getElementById('tri-meter-fill');const mt=document.getElementById('tri-meter-text');mf.style.width=fill+'%';
+  if(Math.abs(diff)<1){mf.style.background='#6eb5a0';mt.style.color='#6eb5a0';mt.textContent='CORRECTA';}
+  else if(diff<-2){mf.style.background='#4a8fe8';mt.style.color='#4a8fe8';mt.textContent='SUBEXPUESTA';}
+  else if(diff>2){mf.style.background='#e05c4b';mt.style.color='#e05c4b';mt.textContent='SOBREEXPUESTA';}
+  else if(diff<0){mf.style.background='#8ab8e8';mt.style.color='#8ab8e8';mt.textContent='ALGO OSCURA';}
+  else{mf.style.background='#e8a88a';mt.style.color='#e8a88a';mt.textContent='ALGO CLARA';}
+}
+['tri-iso','tri-ap','tri-ss'].forEach(id=>document.getElementById(id).addEventListener('input',updateTriangle));
+
+// ── COMPARADOR ──────────────────────────────────────
+const cmpData={
+  iso:{opts:['ISO 100','ISO 400','ISO 800','ISO 1600','ISO 3200','ISO 6400','ISO 12800'],draw:(l,c,cv)=>drawISO(l,c,cv),def:[0,6]},
+  apertura:{opts:['f/1.4','f/2','f/2.8','f/4','f/5.6','f/8','f/16'],draw:(l,c,cv)=>drawApertura(l,c,cv),def:[0,6]},
+  velocidad:{opts:['30"','1"','1/30','1/60','1/125','1/500','1/1000','1/4000'],draw:(l,c,cv)=>{resizeC(cv);drawShutter(l,c,cv,0);},def:[0,7]}
+};
+const cmpLC=document.getElementById('cmp-left'),cmpRC=document.getElementById('cmp-right');
+const cmpLCtx=cmpLC.getContext('2d'),cmpRCtx=cmpRC.getContext('2d');
+function populateCmp(){
+  const p=document.getElementById('cmp-param').value,d=cmpData[p];
+  ['cmp-left-sel','cmp-right-sel'].forEach((id,i)=>{const s=document.getElementById(id);s.innerHTML='';d.opts.forEach((o,j)=>{const op=document.createElement('option');op.value=j;op.textContent=o;if(j===d.def[i])op.selected=true;s.appendChild(op);});});
+  renderCmp();
+}
+function renderCmp(){
+  const p=document.getElementById('cmp-param').value,d=cmpData[p];
+  const lv=parseInt(document.getElementById('cmp-left-sel').value),rv=parseInt(document.getElementById('cmp-right-sel').value);
+  document.getElementById('cmp-left-label').textContent=d.opts[lv];document.getElementById('cmp-right-label').textContent=d.opts[rv];
+  setTimeout(()=>{d.draw(lv,cmpLCtx,cmpLC);d.draw(rv,cmpRCtx,cmpRC);},10);
+}
+document.getElementById('cmp-param').addEventListener('change',populateCmp);
+document.getElementById('cmp-left-sel').addEventListener('change',renderCmp);
+document.getElementById('cmp-right-sel').addEventListener('change',renderCmp);
+
+// ── ESCENAS ──────────────────────────────────────
+const scenes=[
+  {name:'Retrato Estudio',iso:'100',ap:'f/1.8',ss:'1/200',desc:'Control total con flash de estudio. ISO bajo para máxima calidad, apertura amplia para aislar al sujeto del fondo.',
+  draw:(ctx,w,h)=>{ctx.fillStyle='#1a1a1a';ctx.fillRect(0,0,w,h);const g=ctx.createRadialGradient(w*.5,h*.3,0,w*.5,h*.3,w*.6);g.addColorStop(0,'#2e2e2e');g.addColorStop(1,'#111');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);const cx=w/2,cy=h*.42,hr=Math.min(w,h)*.14;const sh=ctx.createRadialGradient(cx,cy+hr*2.3,0,cx,cy+hr*2,hr*3);sh.addColorStop(0,'#2a2520');sh.addColorStop(1,'transparent');ctx.fillStyle=sh;ctx.beginPath();ctx.ellipse(cx,cy+hr*2.2,hr*2.8,hr*2,0,0,Math.PI*2);ctx.fill();const hg=ctx.createRadialGradient(cx-hr*.4,cy-hr*.3,0,cx,cy,hr);hg.addColorStop(0,'#e8c9a0');hg.addColorStop(.6,'#c9956e');hg.addColorStop(1,'#8a6040');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(cx,cy,hr,0,Math.PI*2);ctx.fill();const fl=ctx.createRadialGradient(cx-hr*.6,cy-hr*.3,0,cx-hr*.2,cy,hr*.9);fl.addColorStop(0,'rgba(255,255,255,.35)');fl.addColorStop(1,'transparent');ctx.fillStyle=fl;ctx.beginPath();ctx.arc(cx,cy,hr,0,Math.PI*2);ctx.fill();}},
+  {name:'Paisaje Día',iso:'100',ap:'f/11',ss:'1/125',desc:'Máxima profundidad de campo para capturar todo nítido. Luz natural abundante permite ISO bajo.',
+  draw:(ctx,w,h)=>{const sky=ctx.createLinearGradient(0,0,0,h*.5);sky.addColorStop(0,'#1a2a3a');sky.addColorStop(1,'#2a3a4a');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.5);ctx.fillStyle='#1c2830';ctx.beginPath();ctx.moveTo(0,h*.5);ctx.lineTo(w*.2,h*.2);ctx.lineTo(w*.4,h*.45);ctx.lineTo(w*.6,h*.15);ctx.lineTo(w*.8,h*.38);ctx.lineTo(w,h*.25);ctx.lineTo(w,h*.5);ctx.closePath();ctx.fill();const grd=ctx.createLinearGradient(0,h*.5,0,h);grd.addColorStop(0,'#1e2e1e');grd.addColorStop(1,'#0e180e');ctx.fillStyle=grd;ctx.fillRect(0,h*.5,w,h*.5);const sun=ctx.createRadialGradient(w*.7,h*.15,0,w*.7,h*.15,w*.12);sun.addColorStop(0,'rgba(255,220,100,.8)');sun.addColorStop(.3,'rgba(255,160,60,.3)');sun.addColorStop(1,'transparent');ctx.fillStyle=sun;ctx.fillRect(0,0,w,h);}},
+  {name:'Deporte',iso:'800',ap:'f/2.8',ss:'1/1000',desc:'Congela el movimiento rápido. ISO 800 para velocidades rápidas incluso en estadios.',
+  draw:(ctx,w,h)=>{ctx.fillStyle='#0a1018';ctx.fillRect(0,0,w,h);const c=ctx.createLinearGradient(0,h*.4,0,h);c.addColorStop(0,'#1a2a12');c.addColorStop(1,'#0e1808');ctx.fillStyle=c;ctx.fillRect(0,h*.4,w,h*.6);ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,h*.6);ctx.lineTo(w,h*.6);ctx.stroke();const px=w*.55,py=h*.4,sz=Math.min(w,h)*.12;ctx.fillStyle='#c0c8d0';ctx.beginPath();ctx.arc(px,py-sz*1.8,sz*.6,0,Math.PI*2);ctx.fill();ctx.fillRect(px-sz*.3,py-sz*1.3,sz*.6,sz*1.2);ctx.save();ctx.translate(px,py-sz*.3);ctx.fillStyle='#8090a0';ctx.save();ctx.rotate(-.5);ctx.fillRect(-sz*.2,0,sz*.35,sz*1.2);ctx.restore();ctx.save();ctx.rotate(.4);ctx.fillRect(-sz*.15,0,sz*.3,sz*1.1);ctx.restore();ctx.restore();[.1,.5,.9].forEach(x=>{const lg=ctx.createRadialGradient(x*w,0,0,x*w,0,h*.5);lg.addColorStop(0,'rgba(255,240,200,.15)');lg.addColorStop(1,'transparent');ctx.fillStyle=lg;ctx.fillRect(0,0,w,h);});}},
+  {name:'Noche Urbana',iso:'3200',ap:'f/1.8',ss:'1/60',desc:'Muy poca luz. ISO alto para compensar la oscuridad. Apertura máxima para captar cada fotón.',
+  draw:(ctx,w,h)=>{ctx.fillStyle='#050508';ctx.fillRect(0,0,w,h);[{x:.15,y:.4,c:'#e05c4b'},{x:.3,y:.35,c:'#c9a84c'},{x:.5,y:.25,c:'#4a8fe8'},{x:.7,y:.38,c:'#e05c4b'},{x:.85,y:.3,c:'#6eb5a0'}].forEach(l=>{const lg=ctx.createRadialGradient(l.x*w,l.y*h,0,l.x*w,l.y*h,w*.08);lg.addColorStop(0,l.c+'ff');lg.addColorStop(.3,l.c+'44');lg.addColorStop(1,'transparent');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(l.x*w,l.y*h,w*.08,0,Math.PI*2);ctx.fill();const ry=h*.75+(l.y*h-h*.5)*-.3;const rg=ctx.createRadialGradient(l.x*w,ry,0,l.x*w,ry,w*.05);rg.addColorStop(0,l.c+'44');rg.addColorStop(1,'transparent');ctx.fillStyle=rg;ctx.beginPath();ctx.ellipse(l.x*w,ry,w*.04,h*.02,0,0,Math.PI*2);ctx.fill();});const id=ctx.getImageData(0,0,w,h);const d=id.data;for(let i=0;i<d.length;i+=4){const n=(Math.random()-.5)*20;d[i]=Math.min(255,Math.max(0,d[i]+n));d[i+1]=Math.min(255,Math.max(0,d[i+1]+n*.8));d[i+2]=Math.min(255,Math.max(0,d[i+2]+n*1.1));}ctx.putImageData(id,0,0);}},
+  {name:'Cascada',iso:'100',ap:'f/16',ss:'2"',desc:'Larga exposición para convertir el agua en seda. f/16 para usar velocidades lentas con luz diurna. Trípode indispensable.',
+  draw:(ctx,w,h)=>{ctx.fillStyle='#0a1208';ctx.fillRect(0,0,w,h);ctx.fillStyle='#1a1e1a';ctx.beginPath();ctx.moveTo(0,h*.3);ctx.lineTo(w*.3,h*.2);ctx.lineTo(w*.35,h*.6);ctx.lineTo(0,h*.7);ctx.closePath();ctx.fill();ctx.fillStyle='#151a15';ctx.beginPath();ctx.moveTo(w,h*.25);ctx.lineTo(w*.65,h*.18);ctx.lineTo(w*.62,h*.65);ctx.lineTo(w,h*.65);ctx.closePath();ctx.fill();for(let i=0;i<8;i++){const wx=w*.35+i*(w*.04);const wg=ctx.createLinearGradient(wx,h*.1,wx,h*.8);wg.addColorStop(0,'rgba(180,200,220,0)');wg.addColorStop(.2,'rgba(180,200,220,.6)');wg.addColorStop(.8,'rgba(180,200,220,.4)');wg.addColorStop(1,'rgba(180,200,220,0)');ctx.fillStyle=wg;ctx.fillRect(wx,h*.1,w*.03,h*.7);}const fog=ctx.createRadialGradient(w*.5,h*.75,0,w*.5,h*.75,w*.3);fog.addColorStop(0,'rgba(200,220,240,.3)');fog.addColorStop(1,'transparent');ctx.fillStyle=fog;ctx.fillRect(0,0,w,h);}},
+  {name:'Macro Flor',iso:'200',ap:'f/5.6',ss:'1/250',desc:'Fotografía macro de detalle. f/5.6 para algo de profundidad de campo sin perder todo el enfoque.',
+  draw:(ctx,w,h)=>{ctx.fillStyle='#0a0e08';ctx.fillRect(0,0,w,h);for(let i=0;i<12;i++){const bx=w*(.1+Math.random()*.8),by=h*(.1+Math.random()*.8),br=20+Math.random()*40;const bg=ctx.createRadialGradient(bx,by,0,bx,by,br);bg.addColorStop(0,'rgba(60,120,40,.3)');bg.addColorStop(1,'transparent');ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill();}ctx.strokeStyle='#2a4a18';ctx.lineWidth=Math.min(w,h)*.025;ctx.beginPath();ctx.moveTo(w*.5,h);ctx.bezierCurveTo(w*.45,h*.7,w*.55,h*.6,w*.5,h*.5);ctx.stroke();const cols=['#e05c4b','#e8906a','#f0b090'];const pt=(cx,cy,r,a,col)=>{ctx.save();ctx.translate(cx,cy);ctx.rotate(a);const pg=ctx.createRadialGradient(0,-r*.5,0,0,0,r);pg.addColorStop(0,col+'ff');pg.addColorStop(1,col+'88');ctx.fillStyle=pg;ctx.beginPath();ctx.ellipse(0,-r*.5,r*.35,r*.55,0,0,Math.PI*2);ctx.fill();ctx.restore();};const cx=w*.5,cy=h*.4,pr=Math.min(w,h)*.15;for(let i=0;i<6;i++)pt(cx,cy,pr,(i/6)*Math.PI*2,cols[i%3]);const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,pr*.3);cg.addColorStop(0,'#f0d060');cg.addColorStop(1,'#c09020');ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,pr*.28,0,Math.PI*2);ctx.fill();}}
+];
+const sgEl=document.getElementById('scenes-grid');
+function addVignette(ctx,w,h){const v=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.2,w/2,h/2,Math.min(w,h)*.8);v.addColorStop(0,'transparent');v.addColorStop(1,'rgba(0,0,0,.65)');ctx.fillStyle=v;ctx.fillRect(0,0,w,h);}
+scenes.forEach((s,idx)=>{
+  const card=document.createElement('div');card.className='scene-card'+(idx===0?' active':'');card.id='sc-'+idx;card.onclick=()=>selectScene(idx);
+  const c=document.createElement('canvas');c.style.cssText='display:block;width:100%;height:100%';card.appendChild(c);
+  const lbl=document.createElement('div');lbl.className='scene-card-label';lbl.textContent=s.name;card.appendChild(lbl);
+  sgEl.appendChild(card);
+  setTimeout(()=>{resizeC(c);s.draw(c.getContext('2d'),c.width,c.height);addVignette(c.getContext('2d'),c.width,c.height);},60+idx*40);
+});
+function selectScene(idx){
+  document.querySelectorAll('.scene-card').forEach((c,i)=>c.classList.toggle('active',i===idx));
+  const s=scenes[idx];
+  document.getElementById('sd-title').textContent=s.name.toUpperCase();
+  document.getElementById('sd-desc').textContent=s.desc;
+  document.getElementById('sd-iso').textContent=s.iso;
+  document.getElementById('sd-ap').textContent=s.ap;
+  document.getElementById('sd-ss').textContent=s.ss;
+}
+selectScene(0);
+
+// ── QUIZ ──────────────────────────────────────────
+const qData=[
+  {q:"¿Qué produce un ISO muy alto?",opts:["Más ruido digital","Mayor profundidad de campo","Congela el movimiento","Reduce la exposición"],c:0,fb:"El ISO alto amplifica la señal del sensor, introduciendo ruido digital — ese grano visible especialmente en zonas oscuras."},
+  {q:"Para un retrato con fondo desenfocado, ¿qué apertura usarías?",opts:["f/16","f/11","f/1.8","f/8"],c:2,fb:"Cuanto menor el número f, más abierta la apertura y menor la profundidad de campo. f/1.8 crea bokeh pronunciado que aísla al sujeto."},
+  {q:"¿Qué velocidad de obturación congelaría a un deportista?",opts:["1/30","1/500","1 segundo","30 segundos"],c:1,fb:"1/500 o más rápido es necesario para congelar movimientos rápidos. Las velocidades lentas producen motion blur."},
+  {q:"¿Qué significa una apertura de f/16?",opts:["Apertura muy amplia","Poca luz entrando al sensor","Mucho bokeh","ISO muy alto"],c:1,fb:"f/16 es una apertura pequeña — el número alto indica diafragma casi cerrado, dejando pasar poca luz pero con enorme profundidad de campo."},
+  {q:"Para efecto seda en una cascada, necesitas:",opts:["ISO 3200 + 1/4000","ISO 100 + velocidad lenta + trípode","ISO 800 + f/1.4","Flash + 1/200"],c:1,fb:"La larga exposición convierte el agua en movimiento en una textura sedosa. ISO bajo minimiza ruido y el trípode evita trepidación."},
+  {q:"Si bajas el ISO, para mantener la exposición debes:",opts:["Cerrar más el diafragma","No cambiar nada","Abrir más el diafragma o usar velocidad más lenta","Subir la velocidad"],c:2,fb:"Los tres parámetros son interdependientes. Reducir ISO baja sensibilidad, así que debes abrir más el diafragma o usar velocidad más lenta."},
+  {q:"¿Qué describe mejor el 'bokeh'?",opts:["El ruido de altos ISO","El desenfoque estético del fondo","La trepidación por velocidad lenta","Un defecto óptico"],c:1,fb:"El bokeh proviene del japonés y describe la calidad del desenfoque fuera del plano de enfoque. Se controla con la apertura del diafragma."},
+  {q:"En un concierto oscuro, ¿cuál es la mejor configuración?",opts:["ISO 100, f/11, 1/1000","ISO 3200, f/1.8, 1/60","ISO 200, f/16, 1/500","ISO 6400, f/16, 30\""],c:1,fb:"ISO alto para amplificar la poca luz, apertura amplia para captar más fotones, velocidad suficiente para congelar a los artistas."}
+];
+let curQ=0,qScore=0,qAnswered=false;
+function startQuiz(){curQ=0;qScore=0;qAnswered=false;document.getElementById('quiz-card').style.display='flex';document.getElementById('quiz-score').style.display='none';renderQ();}
+function renderQ(){
+  const d=qData[curQ];document.getElementById('quiz-q-label').textContent=`PREGUNTA ${curQ+1} / ${qData.length}`;document.getElementById('quiz-question').textContent=d.q;
+  document.getElementById('quiz-feedback').classList.remove('show');document.getElementById('quiz-next').classList.remove('show');qAnswered=false;
+  const prog=document.getElementById('quiz-progress');prog.innerHTML='';qData.forEach((_,i)=>{const dot=document.createElement('div');dot.className='quiz-dot'+(i<curQ?' done':i===curQ?' current':'');prog.appendChild(dot);});
+  const opts=document.getElementById('quiz-options');opts.innerHTML='';d.opts.forEach((o,i)=>{const btn=document.createElement('button');btn.className='quiz-opt';btn.textContent=o;btn.onclick=()=>answerQ(i,btn);opts.appendChild(btn);});
+}
+function answerQ(idx,btn){
+  if(qAnswered)return;qAnswered=true;const d=qData[curQ];const all=document.querySelectorAll('.quiz-opt');all.forEach(b=>b.disabled=true);
+  if(idx===d.c){btn.classList.add('correct');qScore++;}else{btn.classList.add('wrong');all[d.c].classList.add('reveal');}
+  const fb=document.getElementById('quiz-feedback');fb.textContent=d.fb;fb.classList.add('show');
+  const nx=document.getElementById('quiz-next');nx.classList.add('show');nx.textContent=curQ===qData.length-1?'VER RESULTADO →':'SIGUIENTE →';
+}
+function nextQuestion(){curQ++;if(curQ>=qData.length)showScore();else renderQ();}
+function showScore(){
+  document.getElementById('quiz-card').style.display='none';const se=document.getElementById('quiz-score');se.style.display='flex';
+  document.getElementById('score-num').textContent=`${qScore}/${qData.length}`;
+  const pct=qScore/qData.length;let msg,color;
+  if(pct===1){msg='Perfecto. Dominas la fotografía como un profesional.';color='#6eb5a0';}
+  else if(pct>=.75){msg='Excelente. Dominas bien los fundamentos de la exposición.';color='#c9a84c';}
+  else if(pct>=.5){msg='Bien encaminado. Repasa los conceptos y vuelve a intentarlo.';color='#4a8fe8';}
+  else{msg='Sigue practicando. Usa los simuladores y vuelve al quiz.';color='#e05c4b';}
+  document.getElementById('score-msg').textContent=msg;document.getElementById('score-num').style.color=color;
+  const prog=document.getElementById('quiz-progress');prog.innerHTML='';qData.forEach(()=>{const d=document.createElement('div');d.className='quiz-dot done';prog.appendChild(d);});
+}
+
+// ── INIT ──────────────────────────────────────────
+window.addEventListener('load',()=>{
+  drawISO(2);drawApertura(1);animateSS();updateTriangle();setTimeout(populateCmp,200);startQuiz();
+});
+window.addEventListener('resize',()=>{
+  drawISO(parseInt(document.getElementById('iso-slider').value));
+  drawApertura(parseInt(document.getElementById('ap-slider').value));
+  setTimeout(renderCmp,100);
+});
+</script>
+</body>
+</html>
